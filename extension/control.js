@@ -14,7 +14,7 @@
 import * as page from './page-functions.js';
 import {
   getSettings, requireSetting, resolveTab, assertInspectable, tabMeta, runInPage, runAction,
-  openDialogs, dialogError, sleep,
+  openDialogs, dialogError, sleep, setWorkingTab, getWorkingTab, clearWorkingTab,
 } from './lib.js';
 
 const PROTOCOL_VERSION = '1.3';
@@ -239,6 +239,33 @@ async function realTypeSlowly(tabId, text, delayMs) {
       await input(tabId, 'Input.dispatchKeyEvent', { ...base, type: 'keyUp' });
     }
     if (delayMs) await sleep(delayMs);
+  }
+}
+
+// Screenshot of a tab that is not shown in its window (captureVisibleTab only
+// sees visible tabs). The debugger can render a hidden tab.
+export async function captureWithDebugger(tab, format = 'jpeg', quality = 80) {
+  assertInspectable(tab);
+  if (!(await useDebugger(tab))) {
+    throw new Error(
+      `Tab ${tab.id} is in the background, and capturing a background tab needs real input (the Chrome debugger)` +
+        (debuggerUnavailableReason ? `, which is unavailable: ${debuggerUnavailableReason}.` : '. Turn on "Use real input" in the extension popup.') +
+        ' Otherwise use get_dom to read it, or ask the user to bring it to the front.',
+    );
+  }
+  let timer;
+  try {
+    const shot = await Promise.race([
+      cdp(tab.id, 'Page.captureScreenshot', format === 'png' ? { format: 'png' } : { format: 'jpeg', quality }),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Chrome did not render the background tab in time.')), 10_000);
+      }),
+    ]);
+    return { data: shot.data, mimeType: format === 'png' ? 'image/png' : 'image/jpeg' };
+  } catch (err) {
+    throw new Error(`Screenshot of background tab ${tab.id} failed: ${err.message} Use get_dom instead, or ask the user to bring it to the front.`);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -602,14 +629,24 @@ export const CONTROL_HANDLERS = {
       await sleep(200);
       tab = await chrome.tabs.get(created.id);
     }
-    return { opened: tabMeta(tab), status: tab.status, active };
+    await setWorkingTab(tab.id);
+    return {
+      opened: tabMeta(tab),
+      status: tab.status,
+      active,
+      note: 'Tools without tabId now target this tab, even if the user switches away from it.',
+    };
   },
 
   async close_tab({ tabId }) {
     await requireSetting('allowActions', ACTIONS_OFF);
     if (tabId == null) throw new Error('Pass the tabId to close (from list_tabs).');
+    const working = await getWorkingTab();
     const tab = await resolveTab(tabId);
     await chrome.tabs.remove(tab.id);
+    // Closing the working tab hands the default back to the tab the user is looking at.
+    if (!working || working.id === tab.id) await clearWorkingTab();
+    else await setWorkingTab(working.id);
     return { closed: tabMeta(tab) };
   },
 
@@ -618,7 +655,8 @@ export const CONTROL_HANDLERS = {
     if (tabId == null) throw new Error('Pass the tabId to switch to (from list_tabs).');
     const tab = await chrome.tabs.update(tabId, { active: true });
     if (focusWindow) await chrome.windows.update(tab.windowId, { focused: true });
-    return { active: tabMeta(tab), note: 'Tools without tabId now target this tab if its window is the last focused one.' };
+    await setWorkingTab(tab.id);
+    return { active: tabMeta(tab), note: 'Tools without tabId now target this tab, even if the user switches away from it.' };
   },
 };
 

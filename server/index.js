@@ -24,8 +24,11 @@ const server = new McpServer(
   {
     instructions:
       "These tools read and control the page the user has open in Chrome, in their real, signed-in " +
-      "browser. Unless tabId is given, tools target the active tab of the last-focused Chrome window; " +
-      "use list_tabs to target another. Reading: start with get_page_info, get_dom (outline) or " +
+      "browser. Unless tabId is given, tools target the working tab: the tab the agent last used, even " +
+      "after the user switches to another tab or window, so tasks keep running in the background. With " +
+      "no recent use (5 minutes) it is the active tab of the last-focused window. A result from a tab " +
+      "the user is not looking at carries a workingTab note; to read what the user is looking at now, " +
+      "call list_tabs and pass userTabId. Reading: start with get_page_info, get_dom (outline) or " +
       "get_console_logs. For network traffic, call get_network_requests, then get_network_request " +
       "with an id for headers and bodies. Console and network capture starts when a page loads. " +
       "Controlling (click, type_text, press_key, select_option, hover, scroll, drag, upload_file, " +
@@ -44,7 +47,7 @@ const tabId = z
   .number()
   .int()
   .optional()
-  .describe('Tab to inspect. Defaults to the active tab in the last-focused Chrome window. Get ids from list_tabs.');
+  .describe('Tab to inspect. Defaults to the working tab (the tab last used, even if in the background), or the active tab when idle. Get ids from list_tabs.');
 
 // Extension results may carry a `_text` field: pre-formatted text that reads better
 // raw than as an escaped JSON string. The remaining fields are rendered as JSON.
@@ -101,7 +104,7 @@ registerTool('bridge_status', {
 registerTool('list_tabs', {
   title: 'List tabs',
   description:
-    'List open Chrome tabs with their tabId, title and URL. Marks the default target (the active tab in the last-focused window).',
+    'List open Chrome tabs with their tabId, title and URL. Marks the default target (the working tab, which may be in the background) and the tab the user is looking at (userTabId).',
 });
 
 registerTool('get_page_info', {
@@ -214,7 +217,7 @@ registerTool('get_indexeddb', {
 registerTool('take_screenshot', {
   title: 'Screenshot',
   description:
-    "Capture the visible part of the tab as an image. Chrome can only capture the tab that is currently shown in its window, so a background tab must be brought to the front by the user first.",
+    "Capture the visible part of the tab as an image. A background tab is captured through the Chrome debugger (needs real input on in the extension popup).",
   inputSchema: {
     tabId,
     format: z.enum(['jpeg', 'png']).optional().describe('Default "jpeg" (smaller).'),

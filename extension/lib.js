@@ -32,18 +32,61 @@ export async function requireSetting(name, message) {
   return settings;
 }
 
+// The working tab: the tab the agent last used. Tools without tabId keep
+// targeting it while the agent is busy, even after the user switches to
+// another tab or window, so a task keeps running in the background. After
+// WORKING_TAB_IDLE_MS without any tool call the default goes back to the tab
+// the user is looking at. Kept in session storage because the service worker
+// can be restarted between calls.
+const WORKING_TAB_IDLE_MS = 5 * 60_000;
+
+export async function getWorkingTab() {
+  const { workingTab } = await chrome.storage.session.get('workingTab');
+  if (!workingTab || Date.now() - workingTab.usedAt > WORKING_TAB_IDLE_MS) return null;
+  try {
+    return await chrome.tabs.get(workingTab.tabId);
+  } catch {
+    return null; // closed
+  }
+}
+
+export async function setWorkingTab(tabId) {
+  if (tabId == null) return;
+  await chrome.storage.session.set({ workingTab: { tabId, usedAt: Date.now() } });
+}
+
+export async function clearWorkingTab() {
+  await chrome.storage.session.remove('workingTab');
+}
+
+export async function focusedTab() {
+  let [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  if (!tab) [tab] = await chrome.tabs.query({ active: true });
+  return tab ?? null;
+}
+
 export async function resolveTab(tabId) {
+  let tab;
   if (tabId != null) {
     try {
-      return await chrome.tabs.get(tabId);
+      tab = await chrome.tabs.get(tabId);
     } catch {
       throw new Error(`No tab with id ${tabId}. Call list_tabs to see open tabs.`);
     }
+  } else {
+    tab = (await getWorkingTab()) ?? (await focusedTab());
+    if (!tab) throw new Error('No active tab found. Is a Chrome window open?');
   }
-  let [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  if (!tab) [tab] = await chrome.tabs.query({ active: true });
-  if (!tab) throw new Error('No active tab found. Is a Chrome window open?');
+  await setWorkingTab(tab.id);
   return tab;
+}
+
+// A note for results from a tab the user is not looking at.
+export async function backgroundNote(tabId) {
+  const focused = await focusedTab();
+  if (!focused || focused.id === tabId) return null;
+  return `Working in the background on tab ${tabId}; the user is looking at tab ${focused.id} (${focused.url}). ` +
+    'Tools without tabId stay on the working tab until it has been idle for 5 minutes.';
 }
 
 export function isInspectable(url = '') {
@@ -59,7 +102,7 @@ export function assertInspectable(tab) {
   }
 }
 
-export const tabMeta = (tab) => ({ tabId: tab.id, url: tab.url, title: tab.title });
+export const tabMeta = (tab) => ({ tabId: tab.id, url: tab.url, title: tab.title, ...(tab.active ? {} : { background: true }) });
 
 export function dialogError(tabId) {
   const d = openDialogs.get(tabId);

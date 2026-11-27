@@ -66,8 +66,17 @@ Claude Code / Cursor ──stdio──> MCP server (Node) <──WebSocket 127.0
 
 ## Tools
 
-By default every tool targets the active tab of the last-focused Chrome window.
-Pass `tabId` (from `list_tabs`) to target another one.
+By default every tool targets the **working tab**: the tab the agent last used.
+It stays the target when you switch to another tab or window, so a task keeps
+running in the background while you use Chrome. After 5 minutes without any
+tool call, the default goes back to the active tab of the last-focused window.
+`open_tab` and `switch_tab` make the new tab the working tab, and closing it
+hands the default back to your current tab. Pass `tabId` (from `list_tabs`) to
+target any tab; `list_tabs` also reports `userTabId`, the tab you are looking at.
+
+Background tabs can be read and controlled like visible ones. Screenshots of a
+background tab go through the Chrome debugger, so they need **Use real input**
+on. Chrome slows timers in hidden tabs, so waits there can take a little longer.
 
 **Reading** (always available while the bridge is on)
 
@@ -82,7 +91,7 @@ Pass `tabId` (from `list_tabs`) to target another one.
 | `get_storage` | localStorage or sessionStorage |
 | `get_indexeddb` | Databases, stores and counts, or records from one store |
 | `get_cookies` | Cookies for the tab URL, including HttpOnly ones |
-| `take_screenshot` | JPEG or PNG of the visible tab. `savePath` also writes it to a file |
+| `take_screenshot` | JPEG or PNG of the tab (background tabs via the debugger). `savePath` also writes it to a file |
 | `wait_for` | Waits for an element or text to appear or disappear, or for the URL to change |
 | `list_tabs` | Open tabs |
 | `bridge_status` | Whether the extension is connected |

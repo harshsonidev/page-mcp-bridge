@@ -4,8 +4,11 @@
 import * as page from './page-functions.js';
 import {
   DEFAULT_SETTINGS, getSettings, requireSetting, resolveTab, isInspectable, assertInspectable, tabMeta, runInPage,
+  getWorkingTab, focusedTab, backgroundNote,
 } from './lib.js';
-import { CONTROL_HANDLERS, CONTROL_TOOLS, waitFor, detachAll, resetDebuggerRefusal } from './control.js';
+import {
+  CONTROL_HANDLERS, CONTROL_TOOLS, waitFor, detachAll, resetDebuggerRefusal, captureWithDebugger,
+} from './control.js';
 
 const APP = 'page-mcp-bridge';
 const RECONNECT_ALARM = 'reconnect';
@@ -151,6 +154,10 @@ async function handleRequest(ws, msg) {
     const handler = HANDLERS[msg.method];
     if (!handler) throw new Error(`Unknown tool: ${msg.method}`);
     const result = await handler(msg.params || {});
+    if (result?.tab?.tabId != null && msg.method !== 'list_tabs') {
+      const note = await backgroundNote(result.tab.tabId).catch(() => null);
+      if (note) result.workingTab = note;
+    }
     target = result?.tab?.url ?? result?.opened?.url ?? result?.closed?.url ?? result?.active?.url;
     response = { type: 'response', id: msg.id, result };
   } catch (err) {
@@ -196,15 +203,22 @@ const SCREENSHOTS_OFF = 'Screenshots are turned off in the Page MCP Bridge exten
 
 const HANDLERS = {
   async list_tabs() {
-    const [focused] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    const focused = await focusedTab();
+    const working = await getWorkingTab();
+    const target = working ?? focused;
     const tabs = await chrome.tabs.query({});
     return {
-      defaultTabId: focused?.id ?? null,
+      defaultTabId: target?.id ?? null,
+      userTabId: focused?.id ?? null,
+      ...(working && working.id !== focused?.id
+        ? { note: `Tools without tabId target the working tab ${working.id} (in the background), not the tab the user is looking at (${focused?.id}).` }
+        : {}),
       tabs: tabs.map((t) => ({
         tabId: t.id,
         windowId: t.windowId,
         active: t.active,
-        isDefaultTarget: t.id === focused?.id,
+        isDefaultTarget: t.id === target?.id,
+        isUserTab: t.id === focused?.id,
         title: t.title,
         url: t.url,
         status: t.status,
@@ -294,10 +308,9 @@ const HANDLERS = {
     await requireSetting('allowScreenshots', SCREENSHOTS_OFF);
     const tab = await resolveTab(tabId);
     if (!tab.active) {
-      throw new Error(
-        `Tab ${tab.id} is not the visible tab in its window, and Chrome can only capture visible tabs. ` +
-          'Ask the user to switch to it, or omit tabId to capture the active tab.',
-      );
+      // Hidden tabs can only be captured through the debugger.
+      const shot = await captureWithDebugger(tab, format, quality);
+      return { ...shot, tab: tabMeta(tab) };
     }
     let dataUrl;
     try {
