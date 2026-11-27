@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Control Test</title>
+<style>
+  body { font: 14px sans-serif; margin: 20px; }
+  section { margin: 10px 0; }
+  #menu { display: inline-block; padding: 6px; border: 1px solid #999; }
+  #menu .items { display: none; }
+  #menu:hover .items { display: block; }
+  #overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.3); display: none; }
+  #list li { padding: 6px; margin: 2px; width: 180px; border: 1px solid #ccc; list-style: none; }
+  #editor { border: 1px solid #999; min-height: 30px; }
+  #spacer { height: 2500px; }
+</style>
+<script src="/react.js"></script>
+<script src="/react-dom.js"></script>
+</head>
+<body>
+  <section id="root"></section>
+
+  <section>
+    <form id="login" action="/submitted" method="get">
+      <label for="email">Email</label> <input id="email" name="email">
+      <input type="password" name="pw" placeholder="Password">
+      <button>Sign in</button>
+    </form>
+  </section>
+
+  <section>
+    <label for="color">Color</label>
+    <select id="color"><option value="r">Red</option><option value="g">Green</option><option value="b">Blue</option></select>
+    <span id="colorOut"></span>
+    <label><input type="checkbox" id="agree"> I agree to the terms</label>
+  </section>
+
+  <section><div id="editor" contenteditable="true" aria-label="Editor"></div></section>
+
+  <section><div id="menu">Menu<div class="items"><a href="#" id="secret">Secret item</a></div></div></section>
+
+  <section>
+    <button id="trust">Trust check</button> <span id="trustOut"></span>
+    <button id="showOverlay">Show overlay</button> <button id="covered">Covered button</button>
+    <button id="disabledBtn" disabled>Disabled button</button>
+    <button id="broken">Broken button</button>
+    <button id="loadMore">Load more</button> <div id="lateBox"></div>
+  </section>
+
+  <section>
+    <button id="deleteBtn">Delete it</button> <span id="confirmOut"></span>
+    <input type="file" id="file" style="display:none"> <label for="file" id="uploadLabel">Upload a file</label>
+    <span id="fileOut"></span>
+  </section>
+
+  <section>
+    <ul id="list"><li draggable="true" id="a">Alpha</li><li draggable="true" id="b">Beta</li><li draggable="true" id="c">Gamma</li></ul>
+    <span id="listOut"></span>
+  </section>
+
+  <section><a href="/page2">Go to page 2</a></section>
+  <div id="overlay"></div>
+  <div id="spacer"></div>
+  <p id="bottom">Bottom marker</p>
+
+<script>
+  const e = React.createElement;
+  function App() {
+    const [name, setName] = React.useState('');
+    const [count, setCount] = React.useState(0);
+    const [submitted, setSubmitted] = React.useState('');
+    return e('div', null,
+      e('label', { htmlFor: 'name' }, 'Your name'), ' ',
+      e('input', { id: 'name', value: name, onChange: (ev) => setName(ev.target.value), onKeyDown: (ev) => { if (ev.key === 'Enter') setSubmitted('submitted:' + name); } }),
+      e('p', { id: 'greeting' }, 'Hello, ' + name),
+      e('p', { id: 'submittedOut' }, submitted),
+      e('button', { id: 'inc', onClick: () => setCount((c) => c + 1) }, 'Increment'), ' ',
+      e('span', { id: 'count' }, String(count)));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(e(App));
+
+  window.keysLog = [];
+  document.addEventListener('keydown', (ev) => {
+    keysLog.push(`${ev.ctrlKey ? 'Control+' : ''}${ev.key}:${ev.isTrusted}`);
+    if (ev.key === 'Escape') document.getElementById('overlay').style.display = 'none';
+  });
+  document.getElementById('color').addEventListener('change', (ev) => (colorOut.textContent = ev.target.value));
+  document.getElementById('trust').addEventListener('click', (ev) => (trustOut.textContent = String(ev.isTrusted)));
+  document.getElementById('showOverlay').addEventListener('click', () => (overlay.style.display = 'block'));
+  document.getElementById('covered').addEventListener('click', () => (window.coveredClicked = true));
+  document.getElementById('broken').addEventListener('click', () => {
+    console.error('boom from the broken button');
+    setTimeout(() => { throw new Error('async boom'); });
+  });
+  document.getElementById('loadMore').addEventListener('click', () => {
+    setTimeout(() => { lateBox.innerHTML = '<div id="loaded">Loaded 10 items</div>'; }, 700);
+  });
+  document.getElementById('deleteBtn').addEventListener('click', () => {
+    confirmOut.textContent = confirm('Delete it for real?') ? 'yes' : 'no';
+  });
+  document.getElementById('file').addEventListener('change', (ev) => {
+    const f = ev.target.files[0];
+    fileOut.textContent = f ? `${f.name}:${f.size}` : 'none';
+  });
+  let dragged = null;
+  const list = document.getElementById('list');
+  list.addEventListener('dragstart', (ev) => { dragged = ev.target; ev.dataTransfer.setData('text/plain', ev.target.id); });
+  list.addEventListener('dragover', (ev) => ev.preventDefault());
+  list.addEventListener('drop', (ev) => {
+    ev.preventDefault();
+    const t = ev.target.closest('li');
+    if (t && dragged && t !== dragged) t.after(dragged);
+    listOut.textContent = [...list.children].map((li) => li.id).join(',');
+  });
+</script>
+</body>
+</html>

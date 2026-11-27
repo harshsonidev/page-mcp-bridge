@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Page MCP Bridge</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="" width="24" height="24">
+    <h1>Page MCP Bridge</h1>
+    <label class="switch" title="Turn the bridge on or off">
+      <input type="checkbox" id="enabled">
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <section id="status" class="status" data-state="connecting">
+    <span class="dot"></span>
+    <div>
+      <strong id="status-title">Checking…</strong>
+      <p id="status-detail" class="muted"></p>
+    </div>
+    <button id="reconnect" class="link" type="button">Retry</button>
+  </section>
+
+  <section>
+    <h2>Agents can read</h2>
+    <p class="muted small">DOM, console and network requests are always readable while the bridge is on.</p>
+    <label class="check">
+      <input type="checkbox" id="allowStorage">
+      <span>Page storage <span class="muted">(localStorage, sessionStorage, IndexedDB; may contain login tokens)</span></span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="allowScreenshots">
+      <span>Screenshots of the visible tab</span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="revealSecrets">
+      <span>Secrets <span class="muted">(cookie values and Authorization, Cookie and API key headers)</span></span>
+    </label>
+  </section>
+
+  <section>
+    <h2>Agents can control</h2>
+    <label class="check">
+      <input type="checkbox" id="allowActions">
+      <span>Control pages <span class="muted">(click, type, keys, scroll, drag, upload files, answer dialogs, navigate, open and close tabs)</span></span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="allowScripts">
+      <span>Run JavaScript in pages</span>
+    </label>
+    <label class="check indent" id="trustedInput-row">
+      <input type="checkbox" id="trustedInput">
+      <span>Use real input <span class="muted">(via Chrome's debugger: works on every site and is needed for file upload and dialogs. Chrome shows a "started debugging" bar while an agent is in control.)</span></span>
+    </label>
+    <p id="control-warning" class="warning small" hidden>Agents can act as you on any site you're signed in to. Turn this off when you're done.</p>
+  </section>
+
+  <section>
+    <div class="row">
+      <h2>Recent agent activity</h2>
+      <button id="clear-activity" class="link" type="button">Clear</button>
+    </div>
+    <ol id="activity" class="activity"></ol>
+    <p id="activity-empty" class="muted small">No requests yet.</p>
+  </section>
+
+  <details>
+    <summary>Setup and advanced</summary>
+    <p class="small">1. Install the server: <code>cd page-mcp-bridge/server &amp;&amp; npm install</code></p>
+    <p class="small">2. Register it with Claude Code:</p>
+    <div class="copy">
+      <code id="setup-cmd">claude mcp add page-bridge -- node &lt;path&gt;/page-mcp-bridge/server/index.js</code>
+      <button class="link" type="button" data-copy="setup-cmd">Copy</button>
+    </div>
+    <p class="small">The badge shows <b>ON</b> while an agent session is connected.</p>
+    <div class="field">
+      <label for="port">Port</label>
+      <input id="port" type="number" min="1024" max="65535">
+      <button id="save-port" type="button">Save</button>
+    </div>
+    <p class="small muted">Match the server's <code>PAGE_MCP_PORT</code> if you change it.</p>
+    <div class="copy">
+      <span class="small">Extension ID: <code id="ext-id"></code></span>
+      <button class="link" type="button" data-copy="ext-id">Copy</button>
+    </div>
+    <p class="small muted">Set <code>PAGE_MCP_EXTENSION_ID</code> to this ID on the server to refuse connections from other extensions.</p>
+  </details>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>
