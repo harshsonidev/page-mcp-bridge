@@ -47,10 +47,12 @@
       <input type="checkbox" id="allowActions">
       <span>Control pages <span class="muted">(click, type, keys, scroll, drag, upload files, answer dialogs, navigate, open and close tabs)</span></span>
     </label>
+    <!-- @store-strip-start -->
     <label class="check">
       <input type="checkbox" id="allowScripts">
       <span>Run JavaScript in pages</span>
     </label>
+    <!-- @store-strip-end -->
     <label class="check indent" id="trustedInput-row">
       <input type="checkbox" id="trustedInput">
       <span>Use real input <span class="muted">(via Chrome's debugger: works on every site and is needed for file upload and dialogs. Chrome shows a "started debugging" bar while an agent is in control.)</span></span>
@@ -69,10 +71,9 @@
 
   <details>
     <summary>Setup and advanced</summary>
-    <p class="small">1. Install the server: <code>cd page-mcp-bridge/server &amp;&amp; npm install</code></p>
-    <p class="small">2. Register it with Claude Code:</p>
+    <p class="small">Add the server to Claude Code (needs Node.js 18+). For Cursor and other agents, use <code>npx -y page-mcp-bridge-server</code> as the command.</p>
     <div class="copy">
-      <code id="setup-cmd">claude mcp add page-bridge -- node &lt;path&gt;/page-mcp-bridge/server/index.js</code>
+      <code id="setup-cmd">claude mcp add --scope user page-bridge -- npx -y page-mcp-bridge-server</code>
       <button class="link" type="button" data-copy="setup-cmd">Copy</button>
     </div>
     <p class="small">The badge shows <b>ON</b> while an agent session is connected.</p>

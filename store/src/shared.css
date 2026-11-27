@@ -1,0 +1,67 @@
+/* Shared styles for the Chrome Web Store images. Each page is one image at
+   the exact pixel size the store asks for. */
+:root {
+  --bg: #13131a;
+  --bg2: #1c1c26;
+  --surface: #2a2a31;
+  --border: #3d3d46;
+  --text: #ececf1;
+  --muted: #a3a3b0;
+  --accent: #8b85ff;
+  --ok: #4ade80;
+  --error: #ff7b80;
+  --warn: #f0b45a;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  width: 1280px;
+  height: 800px;
+  overflow: hidden;
+  font: 16px/1.45 -apple-system, "Helvetica Neue", "Segoe UI", sans-serif;
+  color: var(--text);
+  background: radial-gradient(1200px 700px at 85% 20%, #2b2560 0%, transparent 60%),
+              linear-gradient(160deg, var(--bg2), var(--bg));
+}
+.frame { display: flex; height: 100%; padding: 64px 72px; gap: 56px; align-items: center; }
+.copy { flex: 1; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--muted); font-weight: 600; font-size: 18px; margin-bottom: 28px; }
+.brand img { width: 40px; height: 40px; }
+h1 { font-size: 48px; line-height: 1.12; margin: 0 0 20px; letter-spacing: -0.02em; }
+h1 em { font-style: normal; color: var(--accent); }
+.lede { font-size: 20px; color: var(--muted); margin: 0 0 28px; }
+ul.points { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; font-size: 18px; }
+ul.points li { display: flex; gap: 12px; align-items: baseline; }
+ul.points li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; transform: translateY(-2px); }
+
+/* Popup mock, matching extension/popup.css in dark mode */
+.popup {
+  width: 380px; flex: none; padding: 16px 18px 18px;
+  background: #1c1c21; border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.55);
+  font-size: 14px;
+}
+.popup header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.popup header img { width: 24px; height: 24px; }
+.popup header b { flex: 1; font-size: 16px; }
+.switch { width: 36px; height: 21px; border-radius: 11px; background: var(--accent); position: relative; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 18px; width: 15px; height: 15px; border-radius: 50%; background: #fff; }
+.status { display: flex; gap: 10px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; }
+.status .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); margin-top: 5px; flex: none; }
+.status p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.popup h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.popup section { margin-bottom: 12px; }
+.check { display: flex; gap: 8px; padding: 3px 0; font-size: 13.5px; }
+.box { width: 15px; height: 15px; border-radius: 4px; border: 1.5px solid var(--muted); flex: none; margin-top: 2px; }
+.box.on { background: var(--accent); border-color: var(--accent); position: relative; }
+.box.on::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #14141a; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.check .muted { color: var(--muted); }
+.indent { padding-left: 23px; }
+.activity { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 8px; }
+.activity li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; padding: 5px 9px; font-size: 12.5px; border-bottom: 1px solid var(--border); }
+.activity li:last-child { border-bottom: none; }
+.activity time, .activity .ms { color: var(--muted); font-variant-numeric: tabular-nums; }
+.activity .tool { font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity .act { color: var(--accent); font-weight: 600; }
+.activity .host { color: var(--muted); font-family: inherit; font-weight: 400; }

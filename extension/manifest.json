@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Page MCP Bridge",
   "version": "0.3.0",
-  "description": "Let AI coding agents (Claude Code, Cursor) inspect and control the tab you are looking at: DOM, console, network, storage, clicks and typing, over MCP.",
+  "description": "Let AI coding agents inspect and control your Chrome tabs over MCP: DOM, console, network, storage, clicks and typing.",
   "minimum_chrome_version": "120",
   "action": {
     "default_title": "Page MCP Bridge",

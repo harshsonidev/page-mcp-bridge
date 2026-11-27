@@ -20,7 +20,7 @@ const bridge = new Bridge({ port: PORT, allowedExtensionId: EXTENSION_ID, log })
 bridge.start();
 
 const server = new McpServer(
-  { name: 'page-mcp-bridge', version: '0.2.0' },
+  { name: 'page-mcp-bridge', version: '0.3.0' },
   {
     instructions:
       "These tools read and control the page the user has open in Chrome, in their real, signed-in " +

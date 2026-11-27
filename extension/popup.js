@@ -8,9 +8,11 @@ const DEFAULT_SETTINGS = {
   allowScripts: false,
   trustedInput: true,
 };
-const TOGGLES = ['enabled', 'allowStorage', 'allowScreenshots', 'revealSecrets', 'allowActions', 'allowScripts', 'trustedInput'];
-
 const $ = (id) => document.getElementById(id);
+
+// The Chrome Web Store build has no allowScripts checkbox.
+const TOGGLES = ['enabled', 'allowStorage', 'allowScreenshots', 'revealSecrets', 'allowActions', 'allowScripts', 'trustedInput']
+  .filter((id) => $(id));
 
 async function getSettings() {
   const { settings } = await chrome.storage.local.get('settings');

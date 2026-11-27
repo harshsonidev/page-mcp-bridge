@@ -21,6 +21,43 @@ Claude Code / Cursor ──stdio──> MCP server (Node) <──WebSocket 127.0
 
 ## Setup
 
+You need Node.js 18 or later.
+
+1. **Install the extension** from the Chrome Web Store.
+2. **Add the server to your agent.** Your agent starts it with `npx`, so
+   there is nothing else to install.
+
+   Claude Code:
+
+   ```bash
+   claude mcp add --scope user page-bridge -- npx -y page-mcp-bridge-server
+   ```
+
+   Cursor: add this to `~/.cursor/mcp.json` (on Windows,
+   `%USERPROFILE%\.cursor\mcp.json`):
+
+   ```json
+   {
+     "mcpServers": {
+       "page-bridge": { "command": "npx", "args": ["-y", "page-mcp-bridge-server"] }
+     }
+   }
+   ```
+
+3. Start a session. The extension badge turns green **ON** within a few seconds.
+   Ask something like *"check the console and failed requests on my current tab"*.
+4. To let the agent act on pages, open the extension popup and tick
+   **Control pages**.
+
+To try the server without an agent, run `npx page-mcp-bridge-server` in a
+terminal: the popup shows **Connected**.
+
+The Chrome Web Store version does not include `evaluate_js`, because store
+policy does not allow running code that isn't in the package. Load the
+extension from source to get it.
+
+### From source
+
 1. **Load the extension**: open `chrome://extensions`, turn on Developer mode,
    click **Load unpacked**, and pick the `extension/` folder.
 2. **Install the server** (commands below start in this `page-mcp-bridge/`
@@ -63,6 +100,15 @@ Claude Code / Cursor ──stdio──> MCP server (Node) <──WebSocket 127.0
    Ask something like *"check the console and failed requests on my current tab"*.
 5. To let the agent act on pages, open the extension popup and tick
    **Control pages** (and **Run JavaScript in pages** if you want that too).
+
+### Publishing to the Chrome Web Store
+
+Run `node store/build.mjs`. It writes `store/dist/page-mcp-bridge-<version>.zip`,
+with the code between `@store-strip-start` and `@store-strip-end` markers
+removed (`evaluate_js` and its popup toggle), and fails if anything the store
+would flag is left. Listing text, permission justifications and reviewer
+instructions are in [store/LISTING.md](store/LISTING.md); images are in
+`store/images/` and their sources in `store/src/`.
 
 ## Tools
 

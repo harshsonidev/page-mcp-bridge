@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="shared.css">
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+  .tile { background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .tile b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .tile span { color: var(--muted); font-size: 14.5px; }
+  h1 { font-size: 44px; }
+</style></head>
+<body>
+<div class="frame">
+  <div class="copy">
+    <div class="brand"><img src="logo.svg" alt="">Page MCP Bridge</div>
+    <h1>You stay <em>in control</em></h1>
+    <p class="lede">Reading is on, acting is opt-in, and you can see every call an agent makes.</p>
+    <div class="grid">
+      <div class="tile"><b>Control is off by default</b><span>Clicking, typing and navigation stay off until you allow them.</span></div>
+      <div class="tile"><b>Secrets are hidden</b><span>Cookie values and auth headers are redacted unless you allow them.</span></div>
+      <div class="tile"><b>Local only</b><span>Talks only to a server on 127.0.0.1. Web pages can't connect.</span></div>
+      <div class="tile"><b>See every action</b><span>The popup logs each tool call and the page outlines what's clicked.</span></div>
+    </div>
+  </div>
+  <div class="popup">
+    <header><img src="logo.svg" alt=""><b>Page MCP Bridge</b><span class="switch"></span></header>
+    <div class="status"><span class="dot"></span><div><b>Connected</b><p>MCP server on 127.0.0.1:17333. Agents can inspect and control your active tab.</p></div></div>
+    <section>
+      <h2>Agents can control</h2>
+      <div class="check"><span class="box on"></span><span>Control pages <span class="muted">(click, type, scroll, navigate, tabs)</span></span></div>
+    </section>
+    <section style="margin-bottom:0">
+      <h2>Recent agent activity</h2>
+      <ol class="activity">
+        <li><time>14:05:12</time><span class="tool">take_screenshot</span><span class="ms">140ms</span></li>
+        <li><time>14:05:10</time><span class="tool">get_dom <span class="host">#checkout</span></span><span class="ms">18ms</span></li>
+        <li><time>14:05:07</time><span class="tool act">type_text <span class="host">"Email"</span></span><span class="ms">61ms</span></li>
+        <li><time>14:05:05</time><span class="tool act">click <span class="host">"Continue"</span></span><span class="ms">77ms</span></li>
+        <li><time>14:05:01</time><span class="tool">get_page_info</span><span class="ms">22ms</span></li>
+      </ol>
+    </section>
+  </div>
+</div>
+</body></html>

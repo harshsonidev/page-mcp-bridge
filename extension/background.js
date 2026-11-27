@@ -152,6 +152,12 @@ async function handleRequest(ws, msg) {
   let target;
   try {
     const handler = HANDLERS[msg.method];
+    if (!handler && msg.method === 'evaluate_js') {
+      throw new Error(
+        'Running JavaScript is not available in the Chrome Web Store version of Page MCP Bridge. ' +
+          'Use get_dom, query_selector and the action tools instead.',
+      );
+    }
     if (!handler) throw new Error(`Unknown tool: ${msg.method}`);
     const result = await handler(msg.params || {});
     if (result?.tab?.tabId != null && msg.method !== 'list_tabs') {

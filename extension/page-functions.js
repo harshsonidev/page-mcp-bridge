@@ -608,6 +608,7 @@ export function serializeThis() {
   return ser(this, 0);
 }
 
+// @store-strip-start (runs to the end of the file)
 // Fallback for evaluate_js without the debugger. Uses eval in the page's world,
 // so pages whose Content Security Policy forbids eval will refuse it.
 export async function evalInPage(code) {

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="shared.css"></head>
+<body>
+<div class="frame">
+  <div class="copy">
+    <div class="brand"><img src="logo.svg" alt="">Page MCP Bridge</div>
+    <h1>Let your AI agent work in <em>your real Chrome tab</em></h1>
+    <p class="lede">Claude Code, Cursor and other MCP clients can read and control the page you have open, signed in as you.</p>
+    <ul class="points">
+      <li>DOM, console logs and network requests</li>
+      <li>Storage, cookies and screenshots</li>
+      <li>Clicks, typing, navigation and tabs</li>
+      <li>Runs locally, no cloud service</li>
+    </ul>
+  </div>
+  <div class="popup">
+    <header><img src="logo.svg" alt=""><b>Page MCP Bridge</b><span class="switch"></span></header>
+    <div class="status"><span class="dot"></span><div><b>Connected</b><p>MCP server on 127.0.0.1:17333. Agents can inspect and control your active tab.</p></div></div>
+    <section>
+      <h2>Agents can read</h2>
+      <div class="check"><span class="box on"></span><span>Page storage <span class="muted">(localStorage, sessionStorage, IndexedDB)</span></span></div>
+      <div class="check"><span class="box on"></span><span>Screenshots of the visible tab</span></div>
+      <div class="check"><span class="box"></span><span>Secrets <span class="muted">(cookie values and auth headers)</span></span></div>
+    </section>
+    <section>
+      <h2>Agents can control</h2>
+      <div class="check"><span class="box on"></span><span>Control pages <span class="muted">(click, type, scroll, navigate, tabs)</span></span></div>
+      <div class="check indent"><span class="box on"></span><span>Use real input</span></div>
+    </section>
+    <section style="margin-bottom:0">
+      <h2>Recent agent activity</h2>
+      <ol class="activity">
+        <li><time>14:02:31</time><span class="tool act">click <span class="host">"Sign in"</span></span><span class="ms">84ms</span></li>
+        <li><time>14:02:29</time><span class="tool">get_network_requests</span><span class="ms">12ms</span></li>
+        <li><time>14:02:28</time><span class="tool">get_console_logs</span><span class="ms">9ms</span></li>
+      </ol>
+    </section>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="shared.css">
+<style>
+  .frame { flex-direction: column; align-items: stretch; gap: 32px; padding: 56px 64px; }
+  .head h1 { font-size: 40px; margin: 0 0 8px; }
+  .head .lede { margin: 0; font-size: 19px; }
+  .split { flex: 1; display: flex; gap: 28px; min-height: 0; }
+  .term, .browser { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.5); display: flex; flex-direction: column; }
+  .term { flex: 1.15; background: #0e0e13; }
+  .bar { height: 36px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #24242c; flex: none; }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #4a4a55; }
+  .bar span { margin-left: 10px; font-size: 13px; color: var(--muted); }
+  .term pre { margin: 0; padding: 18px 20px; font: 14px/1.6 var(--mono); white-space: pre-wrap; color: #d6d6e0; }
+  .you { color: var(--accent); font-weight: 700; }
+  .call { color: var(--muted); }
+  .call b { color: var(--ok); font-weight: 500; }
+  .err { color: var(--error); }
+  .browser { flex: 1; background: #f6f6f8; color: #1d1d22; }
+  .url { flex: 1; margin-left: 10px; height: 22px; border-radius: 11px; background: #3a3a44; color: #c9c9d4; font-size: 12px; display: flex; align-items: center; padding: 0 12px; }
+  .page { padding: 26px; display: grid; gap: 14px; align-content: start; }
+  .page h3 { margin: 0; font-size: 22px; }
+  .card { background: #fff; border: 1px solid #dddde4; border-radius: 10px; padding: 14px 16px; }
+  .field { height: 34px; border: 1px solid #cfcfd8; border-radius: 7px; margin: 8px 0; padding: 0 10px; display: flex; align-items: center; color: #8a8a96; font-size: 14px; }
+  .btn { height: 36px; border-radius: 8px; background: #4f46e5; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; outline: 3px solid #8b85ff; outline-offset: 2px; }
+  .toast { background: #fde8e9; color: #a1161d; border: 1px solid #f5b5b8; border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+</style></head>
+<body>
+<div class="frame">
+  <div class="head">
+    <h1>Debug <em style="font-style:normal;color:var(--accent)">what you actually see</em></h1>
+    <p class="lede">No fresh headless browser and no logging in again. The agent reads the same tab, session and errors you do.</p>
+  </div>
+  <div class="split">
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i><span>AI coding agent</span></div>
+<pre><span class="you">&gt;</span> Sign in fails on my current tab. Find out why.
+
+<span class="call">● page-bridge · <b>get_console_logs</b></span>
+  <span class="err">TypeError: Cannot read properties of undefined (reading 'token')</span>
+  <span class="call">    at handleLogin (auth.js:42)</span>
+<span class="call">● page-bridge · <b>get_network_requests</b> { failed: true }</span>
+  <span class="err">POST /api/session  401</span>  <span class="call">312ms</span>
+<span class="call">● page-bridge · <b>get_network_request</b> #18</span>
+  <span class="call">response: { "error": "csrf_token_missing" }</span>
+
+The login request is sent without the CSRF header,
+so the API answers 401 and handleLogin reads
+<span class="you">res.data.token</span> from an error body. Fix in
+src/auth.js: send <span class="you">X-CSRF-Token</span> and check res.ok.</pre>
+    </div>
+    <div class="browser">
+      <div class="bar"><i></i><i></i><i></i><span class="url">localhost:5173/login</span></div>
+      <div class="page">
+        <h3>Welcome back</h3>
+        <div class="card">
+          <div class="field">you@example.com</div>
+          <div class="field">••••••••••</div>
+          <div class="btn">Sign in</div>
+        </div>
+        <div class="toast">Something went wrong. Please try again.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>

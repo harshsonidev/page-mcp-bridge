@@ -568,6 +568,9 @@ export const CONTROL_HANDLERS = {
     return finish(ctx, { dialog, answered: accept ? 'accepted' : 'dismissed', ...(promptText != null ? { promptText } : {}) });
   },
 
+  // The Chrome Web Store build leaves evaluate_js out (see store/build.mjs):
+  // store policy does not allow running code that isn't in the package.
+  // @store-strip-start
   async evaluate_js({ tabId, code, timeoutMs = 15_000 }) {
     await requireSetting('allowScripts', SCRIPTS_OFF);
     if (!code) throw new Error('code is required.');
@@ -600,6 +603,7 @@ export const CONTROL_HANDLERS = {
     }
     return { tab: tabMeta(tab), input: 'real', type: remote.subtype ?? remote.type, result: value };
   },
+  // @store-strip-end
 
   async navigate({ tabId, url, action, bypassCache = false }) {
     if (!url && !action) throw new Error('Pass url, or action "back", "forward" or "reload".');
