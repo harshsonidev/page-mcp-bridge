@@ -23,28 +23,37 @@ Claude Code / Cursor ──stdio──> MCP server (Node) <──WebSocket 127.0
 
 1. **Load the extension**: open `chrome://extensions`, turn on Developer mode,
    click **Load unpacked**, and pick the `extension/` folder.
-2. **Install the server**:
+2. **Install the server** (commands below start in this `page-mcp-bridge/`
+   folder):
 
    ```bash
-   cd /d/claude-work/chrome-extensions/page-mcp-bridge/server && npm install
+   cd server && npm install
    ```
 
-3. **Register it with your agent.**
-
-   Claude Code (`--scope user` makes it available in every project):
+3. **Register it with your agent.** The agent needs the absolute path to
+   `server/index.js`. Run this from the `server/` folder to print it:
 
    ```bash
-   claude mcp add --scope user page-bridge -- node D:/claude-work/chrome-extensions/page-mcp-bridge/server/index.js
+   node -e "console.log(require('path').resolve('index.js'))"
    ```
 
-   Cursor: add this to `~/.cursor/mcp.json`:
+   Claude Code (`--scope user` makes it available in every project). From the
+   `server/` folder:
+
+   ```bash
+   claude mcp add --scope user page-bridge -- node "$(pwd)/index.js"
+   ```
+
+   Cursor: add this to `~/.cursor/mcp.json` (on Windows,
+   `%USERPROFILE%\.cursor\mcp.json`), replacing the path with the one printed
+   above. On Windows, use forward slashes or escaped backslashes (`\\`):
 
    ```json
    {
      "mcpServers": {
        "page-bridge": {
          "command": "node",
-         "args": ["D:/claude-work/chrome-extensions/page-mcp-bridge/server/index.js"]
+         "args": ["/absolute/path/to/page-mcp-bridge/server/index.js"]
        }
      }
    }
@@ -122,7 +131,8 @@ You log in. Claude runs the tests in that session and reports what passed.
 2. Install the skill once:
 
    ```bash
-   mkdir -p ~/.claude/skills && cp -r /d/claude-work/chrome-extensions/page-mcp-bridge/skills/run-ui-tests ~/.claude/skills/
+   # from the page-mcp-bridge/ folder
+   mkdir -p ~/.claude/skills && cp -r skills/run-ui-tests ~/.claude/skills/
    ```
 
 3. In Chrome, log in to the app under test and turn on **Control pages**.
@@ -201,8 +211,10 @@ can all use the bridge at once. If the first copy exits, another takes over.
 
 ## Development
 
+From the `page-mcp-bridge/` folder:
+
 ```bash
-cd /d/claude-work/chrome-extensions/page-mcp-bridge/server && npm test && npm run test:browser
+cd server && npm test && npm run test:browser
 ```
 
 - `npm test` runs the MCP server against a fake extension: tool list and
